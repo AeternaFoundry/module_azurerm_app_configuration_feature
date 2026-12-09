@@ -35,6 +35,16 @@ resource "azurerm_app_configuration_feature" "app_configuration_features" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "timewindow_filter" {
     for_each = each.value.timewindow_filter != null ? each.value.timewindow_filter : []
     content {

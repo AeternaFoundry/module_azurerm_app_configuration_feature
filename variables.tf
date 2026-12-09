@@ -22,6 +22,11 @@ Optional:
             - name (required)
             - rollout_percentage (required)
         - users (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - timewindow_filter (block):
         - end (optional)
         - start (optional)
@@ -50,10 +55,65 @@ EOT
       })))
       users = optional(list(string))
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
     timewindow_filter = optional(list(object({
       end   = optional(string)
       start = optional(string)
     })))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_features : (
+        v.percentage_filter_value == null || (v.percentage_filter_value >= 0 && v.percentage_filter_value <= 100)
+      )
+    ])
+    error_message = "must be between 0 and 100"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_features : (
+        v.targeting_filter == null || alltrue([for item in v.targeting_filter : (item.default_rollout_percentage >= 0 && item.default_rollout_percentage <= 100)])
+      )
+    ])
+    error_message = "must be between 0 and 100"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_features : (
+        v.targeting_filter == null || alltrue([for item in v.targeting_filter : (item.groups == null || alltrue([for item in item.groups : (item.rollout_percentage >= 0 && item.rollout_percentage <= 100)]))])
+      )
+    ])
+    error_message = "must be between 0 and 100"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_features : (
+        v.targeting_filter == null || alltrue([for item in v.targeting_filter : (item.users == null || (alltrue([for x in item.users : length(x) > 0])))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_features : (
+        v.custom_filter == null || alltrue([for item in v.custom_filter : (length(item.name) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_features : (
+        v.tags == null || (length(v.tags) <= 50)
+      )
+    ])
+    error_message = "[from tags.Validate: invalid when len(value) > 50]"
+  }
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
