@@ -69,6 +69,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.app_configuration_features : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.configuration_store_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_features : (
         v.percentage_filter_value == null || (v.percentage_filter_value >= 0 && v.percentage_filter_value <= 100)
       )
     ])
@@ -114,6 +122,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
