@@ -77,6 +77,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.app_configuration_features : (
+        v.key == null || ((!strcontains(v.key, "%")) && (length(trimspace(v.key)) > 0))
+      )
+    ])
+    error_message = "all of: must not contain any of: %; must not be empty or only whitespace"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_features : (
+        (!strcontains(v.name, "%") && !strcontains(v.name, ":")) && (length(trimspace(v.name)) > 0)
+      )
+    ])
+    error_message = "all of: must not contain any of: %:; must not be empty or only whitespace"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_features : (
         v.percentage_filter_value == null || (v.percentage_filter_value >= 0 && v.percentage_filter_value <= 100)
       )
     ])
@@ -122,6 +138,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
